@@ -377,9 +377,16 @@ bash 'Bundling the gems for the current Ruby' do
     set -e
     bundle install --deployment --path #{deploy_dir}/shared/bundle --quiet\
     --without #{(%w(development test staging) - [node['cyclescape']['environment']]).join(' ')}
-    touch tmp/restart.txt
   EOS
   not_if 'bundle check', cwd: "#{deploy_dir}/current", user: 'cyclescape', environment: bundle_env
+  notifies :run, 'execute[restart app on the current Ruby]'
+end
+
+# Without a deploy nothing else restarts the app or its services onto a new Ruby
+execute 'restart app on the current Ruby' do
+  command "touch #{deploy_dir}/current/tmp/restart.txt && systemctl restart cyclescape.target"
+  action :nothing
+  subscribes :run, 'link[/usr/local/ruby/current]'
 end
 
 bash 'create htpasswd file' do
