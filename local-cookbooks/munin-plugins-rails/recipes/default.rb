@@ -18,7 +18,7 @@ end
 script 'install passenger munin plugins' do
   interpreter 'bash'
   code <<-EOH
-    request-log-analyzer-munin install
+    /usr/local/ruby/current/bin/request-log-analyzer-munin install
   EOH
   not_if 'test -e /etc/munin/plugin-conf.d/munin_passenger_memory_stats'
   notifies :restart, 'service[munin-node]'

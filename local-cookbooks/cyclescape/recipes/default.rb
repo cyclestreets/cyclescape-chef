@@ -52,6 +52,13 @@ end
   end
 end
 
+# ONE-OFF (remove once every server has run it): the old recipe linked every
+# command in a versioned Ruby's bin, e.g. passenger-status, which hides /usr/sbin
+execute 'remove links into versioned Ruby bins' do
+  command "find /usr/local/sbin -lname '/usr/local/ruby/[0-9]*' -delete"
+  only_if "find /usr/local/sbin -lname '/usr/local/ruby/[0-9]*' | grep -q ."
+end
+
 # Passenger from Phusion's APT repository
 # https://www.phusionpassenger.com/docs/advanced_guides/install_and_upgrade/apache/install/oss/noble.html
 package %w(curl gnupg)
