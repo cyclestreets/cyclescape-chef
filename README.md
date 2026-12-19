@@ -6,8 +6,8 @@ are very welcome.
 
 This is designed to use chef-solo. First we need to grab this repository and
 prep the cookbooks, then install chef-solo, then chef can take care of the rest.
-The base system is ubuntu-server 24.04 LTS or 22.04 LTS so there's not much
-installed already.
+The base system is ubuntu-server 24.04 LTS (22.04 and 26.04 LTS also work) so
+there's not much installed already.
 
     cd ~
     sudo apt-get -y install git
@@ -21,6 +21,10 @@ Now, we need to install chef development kit can (full details from https://down
 
     wget -O chefdk.deb https://packages.chef.io/files/stable/chefdk/3.13.1/ubuntu/22.04/chefdk_3.13.1-1_amd64.deb
     sudo dpkg -i chefdk.deb
+
+Chef's download site now asks for payment (HTTP 402) for that package, so copy
+`chefdk.deb` from an existing server or a machine that still has it
+(`sudo dpkg-repack chefdk` rebuilds the .deb from an installed copy).
 
 To test on a development machine this it is possible to use vagrant with VirtualBox
 See the debian guide to [installing VirtualBox](https://wiki.debian.org/VirtualBox)
@@ -138,6 +142,15 @@ sudo su cyclescape
 cd ~
 pg_restore -O -d cyclescape_production -j 12 --clean --no-owner cyclescape_production
 ```
+
+# Upgrading Ubuntu
+
+Rather than `do-release-upgrade` in place, build a new machine on the new
+release and move the data across as above. Each release brings a new Postgres
+major version (24.04 has 16, 26.04 has 18), and `pg_dump`/`pg_restore` handles
+that where an in-place upgrade needs `pg_upgradecluster` with PostGIS installed
+for both versions. On 26.04 ImageMagick is version 7; chef installs the same
+restrictive policy in `/etc/ImageMagick-7`.
 
 # Updating the cookbooks
 
