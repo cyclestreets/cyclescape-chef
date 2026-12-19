@@ -170,7 +170,7 @@ end
 shared_dirs_to_copy = [ File.join('tmp', 'dragonfly'), File.join('solr', 'default', 'data'), File.join('solr', 'pid') ]
 
 [
-  deploy_dir,
+  deploy_dir, shared_dir, # recursive only sets the owner of the last directory, so list the parents the deploy writes to
   File.join(shared_dir, 'config', 'credentials'), File.join(shared_dir, 'log'), File.join(shared_dir, 'system'),
   *shared_dirs_to_copy.map { |sd| File.join(shared_dir, sd) }
 ].each do |dir|
@@ -402,6 +402,7 @@ execute 'restart app on the current Ruby' do
   command "touch #{deploy_dir}/current/tmp/restart.txt && systemctl restart cyclescape.target"
   action :nothing
   subscribes :run, 'link[/usr/local/ruby/current]'
+  only_if { ::File.directory?("#{deploy_dir}/current/tmp") } # not yet deployed
 end
 
 bash 'create htpasswd file' do
