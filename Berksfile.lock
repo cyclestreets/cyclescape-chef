@@ -11,7 +11,6 @@ DEPENDENCIES
   exim4-light
   firewall (~> 2)
   git (= 10.1.0)
-  java (~> 4.2.0)
   letsencrypt
     path: local-cookbooks/letsencrypt
   munin
@@ -43,7 +42,6 @@ GRAPH
     cyclescape-user (>= 0.0.0)
     deploy_resource (>= 0.0.0)
     exim4-light (>= 0.0.0)
-    java (>= 0.0.0)
     letsencrypt (>= 0.0.0)
     munin-plugins-rails (>= 0.0.0)
     nodejs (>= 0.0.0)
@@ -58,10 +56,6 @@ GRAPH
   firewall (2.7.0)
     chef-sugar (>= 0.0.0)
   git (10.1.0)
-  homebrew (5.0.8)
-  java (4.2.0)
-    homebrew (>= 0.0.0)
-    windows (>= 0.0.0)
   letsencrypt (0.1.4)
   mingw (2.1.0)
     seven_zip (>= 0.0.0)

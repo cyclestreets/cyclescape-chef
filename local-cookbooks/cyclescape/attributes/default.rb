@@ -14,7 +14,6 @@ default['apache']['listen_ports'] = %w(80 443)
 default["brightbox-ruby"]["version"] = "3.0"
 default['brightbox-ruby']['default_action'] = :install
 default['ruby_build']['upgrade'] = true
-default['java']['jdk_version'] = 8
 
 default['apache']['prefork']['startservers'] = 4
 default['cyclescape']['ruby_dir'] = "/usr/local/sbin/"

@@ -23,7 +23,13 @@ include_recipe 'ssl'
 include_recipe 'apache2'
 include_recipe 'postgres'
 
-include_recipe 'java'
+# Java for Solr. OpenJDK 8 is in Ubuntu's own archive, so no PPA (the old java
+# cookbook added one with apt-key, which Ubuntu 26.04 no longer has)
+package 'openjdk-8-jdk-headless'
+
+file '/etc/apt/sources.list.d/openjdk-r-ppa.list' do
+  action :delete
+end
 
 # https://github.com/phusion/passenger/issues/2397
 cookbook_file "/usr/lib/tmpfiles.d/passenger.conf" do

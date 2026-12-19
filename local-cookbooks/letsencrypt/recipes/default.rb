@@ -6,7 +6,7 @@
 
 package 'dehydrated'
 
-package 'dnsutils'
+package 'bind9-dnsutils'
 
 git "/etc/dehydrated" do
   repository "https://github.com/mythic-beasts/dehydrated-mythic-dns01.git"

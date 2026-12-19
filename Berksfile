@@ -2,7 +2,6 @@ source "https://supermarket.chef.io"
 
 cookbook 'build-essential', '~> 8.0.0'
 cookbook 'apache2', '~> 5'
-cookbook 'java', '~> 4.2.0'
 cookbook 'ufw', '~> 3.2.1'
 cookbook 'firewall', '~> 2'
 cookbook 'ruby_build', '= 1.3.0' # beyond requires chef 15
