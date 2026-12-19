@@ -135,6 +135,14 @@ end
 # Imagemagick, for dragonfly to do image processing with convert
 package 'imagemagick'
 
+# The app only needs web image formats. Ubuntu ships ImageMagick 6; the -7 directory covers newer releases.
+%w[/etc/ImageMagick-6 /etc/ImageMagick-7].each do |dir|
+  cookbook_file "#{dir}/policy.xml" do
+    source 'imagemagick-policy.xml'
+    only_if { ::File.directory?(dir) }
+  end
+end
+
 # not actually for the app, just for some other scripts we have
 package 's-nail'
 
