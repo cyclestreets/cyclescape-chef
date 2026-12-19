@@ -11,7 +11,8 @@ package 'bind9-dnsutils'
 git "/etc/dehydrated" do
   repository "https://github.com/mythic-beasts/dehydrated-mythic-dns01.git"
   destination "/etc/dehydrated/dehydrated-mythic-dns01"
-  reference "master"
+  # Pinned: this runs daily as root with the DNS API password, so review upstream before bumping
+  reference "e9994c55dc4c485401cdba0c5c6fa6f5069b92f6"
   action :sync
 end
 
@@ -74,7 +75,7 @@ CHANGED=`/usr/bin/find #{File.join(dehydrated_cert, node["letsencrypt"]["domain_
 echo "CHANGED=${CHANGED}" >> ${LOGFILE}
 
 # If changed files is not empty then symlink over and update apache
-if [[ ! -z $CHANGED ]]; then
+if [ -n "$CHANGED" ]; then
   echo "The certificates have changed, relinking and reloading apache" >> ${LOGFILE}
   /bin/ln -sf #{File.join(dehydrated_cert, node["letsencrypt"]["domain_names"][0], "*")} "${APACHE_SSL}"
   /etc/init.d/apache2 reload >> ${LOGFILE}

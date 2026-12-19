@@ -427,9 +427,11 @@ end
 
 template '/etc/apache2/sites-available/cyclescape.conf' do
   source 'passenger.vhost.conf'
-  owner 'www-data'
-  group 'www-data'
-  mode '0644'
+  # Apache reads its config as root; www-data must not be able to change it (piped logs run as root)
+  # and on staging it holds the basic auth password
+  owner 'root'
+  group 'root'
+  mode '0640'
   variables(
     environment: node['cyclescape']['environment'],
     server_name: node['cyclescape']['server_name'],
