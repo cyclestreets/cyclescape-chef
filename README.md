@@ -140,7 +140,7 @@ sudo mv cyclescape_production/ /home/cyclescape/
 sudo chown cyclescape:cyclescape -R /home/cyclescape/cyclescape_production
 sudo su cyclescape
 cd ~
-pg_restore -O -d cyclescape_production -j 12 --clean --no-owner cyclescape_production
+pg_restore -O -d cyclescape_production -j 12 --clean --if-exists --no-owner cyclescape_production
 ```
 
 # Upgrading Ubuntu
