@@ -13,6 +13,12 @@ file '/etc/apt/apt.conf.d/52clean' do
   content "APT::Periodic::CleanInterval \"7\";\n"
 end
 
+# Chef changes some packages' config files (e.g. ImageMagick's policy.xml); without this
+# unattended-upgrades skips those packages instead of asking, so they miss security updates
+file '/etc/apt/apt.conf.d/53keep-local-conffiles' do
+  content "Dpkg::Options { \"--force-confdef\"; \"--force-confold\"; };\n"
+end
+
 # Swap for low-memory machines (e.g. staging) so builds during chef runs don't thrash
 swap_file '/swapfile' do
   size node['cyclescape']['swap_size_mb']
