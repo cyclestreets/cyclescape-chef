@@ -231,8 +231,23 @@ end
 
 deploy_branch = (node['cyclescape']['environment'] == 'staging') ? 'staging' : 'master'
 
+# Saved in the release's .bundle/config, which Passenger and cron use too.
+# Works with Bundler 2 and 4 (Bundler 4 dropped the install --deployment/--path/--without flags)
+bundler_depot = "#{deploy_dir}/shared/bundle"
+bundle_env = {
+  'LC_ALL' => 'en_GB.UTF-8',
+  'HOME' => bundler_depot,
+  'BUNDLE_PATH' => bundler_depot
+}
+bundle_install = <<-EOS
+  set -e
+  bundle config set --local deployment true
+  bundle config set --local path #{bundler_depot}
+  bundle config set --local without '#{(%w(development test staging) - [node['cyclescape']['environment']]).join(' ')}'
+  bundle install --quiet
+EOS
+
 deploy_revision deploy_dir do
-  bundler_depot = shared_path + '/bundle'
   repo 'https://github.com/cyclestreets/cyclescape.git'
   revision deploy_branch
   symlink_before_migrate.clear
@@ -243,11 +258,11 @@ deploy_revision deploy_dir do
     shared_directory = new_resource.shared_path
     running_deploy_user = new_resource.user
     shared_config = new_resource.shared_path + '/config'
-    excluded_groups = %w(development test staging) - [node['cyclescape']['environment']]
     gem_lock = File.join(release_path, "Gemfile.lock")
 
     # Install the bundler version used in the Gemfile.lock
     gem_package 'bundler' do
+      gem_binary '/usr/local/ruby/current/bin/gem'
       action :install
       version "#{ File.file?(gem_lock) ? File.open(gem_lock).to_a.last.strip : '1.17.1' }"
     end
@@ -256,12 +271,8 @@ deploy_revision deploy_dir do
     bash 'Bundling the gems' do
       cwd current_release_directory
       user running_deploy_user
-      environment 'LC_ALL' => 'en_GB.UTF-8'
-      code <<-EOS
-        HOME=#{bundler_depot} BUNDLE_PATH=#{bundler_depot}\
-        bundle install --deployment --path #{bundler_depot} --quiet\
-        --without #{excluded_groups.join(' ')}
-      EOS
+      environment bundle_env
+      code bundle_install
     end
 
     # Stop any cron jobs from running during migration
@@ -407,20 +418,11 @@ end
 
 # deploy_revision only bundles when there is a new revision, so after a Ruby
 # upgrade the current release has no gems for the new Ruby version
-bundle_env = {
-  'LC_ALL' => 'en_GB.UTF-8',
-  'HOME' => "#{deploy_dir}/shared/bundle",
-  'BUNDLE_PATH' => "#{deploy_dir}/shared/bundle"
-}
 bash 'Bundling the gems for the current Ruby' do
   cwd "#{deploy_dir}/current"
   user 'cyclescape'
   environment bundle_env
-  code <<-EOS
-    set -e
-    bundle install --deployment --path #{deploy_dir}/shared/bundle --quiet\
-    --without #{(%w(development test staging) - [node['cyclescape']['environment']]).join(' ')}
-  EOS
+  code bundle_install
   not_if 'bundle check', cwd: "#{deploy_dir}/current", user: 'cyclescape', environment: bundle_env
   notifies :run, 'execute[restart app on the current Ruby]'
 end
