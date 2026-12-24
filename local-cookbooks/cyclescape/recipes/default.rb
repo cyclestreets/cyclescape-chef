@@ -104,6 +104,22 @@ execute 'a2enmod passenger' do
   notifies :restart, 'service[apache2]'
 end
 
+# Passenger runs the app inside Apache's systemd service, which Ubuntu 26.04 hardens.
+# FFI gems (sassc) need writable+executable memory, and Passenger builds its native
+# extension in the app user's home
+directory '/etc/systemd/system/apache2.service.d'
+
+file '/etc/systemd/system/apache2.service.d/passenger.conf' do
+  content "[Service]\nMemoryDenyWriteExecute=no\nReadWritePaths=-/home/cyclescape\n"
+  notifies :run, 'execute[systemctl daemon-reload for apache2]', :immediately
+  notifies :restart, 'service[apache2]'
+end
+
+execute 'systemctl daemon-reload for apache2' do
+  command 'systemctl daemon-reload'
+  action :nothing
+end
+
 node.default['exim4']['smarthost_server'] = data_bag_item("secrets", "mailbox")["relayhost"]
 node.default['exim4']['mailname'] = 'cyclescape.org'
 node.default['exim4']['readhost'] = 'cyclescape.org'
