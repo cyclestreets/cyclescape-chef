@@ -19,6 +19,8 @@ default['apache']['prefork']['startservers'] = 4
 default['cyclescape']['ruby_dir'] = "/usr/local/sbin/"
 
 default['apt']['unattended_upgrades']['enable'] = true
+# As well as the apt cookbook's default, the release pocket
+default['apt']['unattended_upgrades']['origins_patterns'] = ['origin=Ubuntu,archive=${distro_codename}-security']
 default['apt']['unattended_upgrades']['auto_fix_interrupted_dpkg'] = true
 default['apt']['unattended_upgrades']['automatic_reboot'] = true
 default['apt']['unattended_upgrades']['automatic_reboot_time'] = '04:00'
