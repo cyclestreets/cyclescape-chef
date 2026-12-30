@@ -4,8 +4,9 @@ are very welcome.
 
 # Setup
 
-This is designed to use chef-solo. First we need to grab this repository and
-prep the cookbooks, then install chef-solo, then chef can take care of the rest.
+This is designed to use chef-solo from ChefDK 3.13.1 (Chef 14). First we need to
+grab this repository, then install ChefDK, which includes chef-solo and berks,
+then chef can take care of the rest.
 The base system is ubuntu-server 24.04 LTS (22.04 and 26.04 LTS also work) so
 there's not much installed already.
 
@@ -17,25 +18,51 @@ there's not much installed already.
 
 (From this point on, we could just make a magic script to do the rest.)
 
-Now, we need to install chef development kit can (full details from https://downloads.chef.io/chef-dk/ubuntu/)
+Now, we need to install ChefDK. Chef's download site asks for payment (HTTP 402)
+for the package, so copy `chefdk_3.13.1-1_amd64.deb` from an existing server or a
+machine that still has it (`sudo dpkg-repack chefdk` rebuilds the .deb from an
+installed copy), then:
 
-    wget -O chefdk.deb https://packages.chef.io/files/stable/chefdk/3.13.1/ubuntu/22.04/chefdk_3.13.1-1_amd64.deb
-    sudo dpkg -i chefdk.deb
+    sudo dpkg -i chefdk_3.13.1-1_amd64.deb
 
-Chef's download site now asks for payment (HTTP 402) for that package, so copy
-`chefdk.deb` from an existing server or a machine that still has it
-(`sudo dpkg-repack chefdk` rebuilds the .deb from an installed copy).
+The package is amd64 only, so it won't install on ARM machines (aarch64).
 
-To test on a development machine this it is possible to use vagrant with VirtualBox
+Servers don't need `bundle install`: the Gemfile is only for development.
+
+## Development machine
+
+To test on a development machine it is possible to use vagrant with VirtualBox.
 See the debian guide to [installing VirtualBox](https://wiki.debian.org/VirtualBox)
 You may need to disable secure boot in your BIOS.
 
 ```sh
 sudo apt install vagrant virtualbox
 vagrant plugin install vagrant-berkshelf
-gem install berkshelf
-berks vendor cookbooks; vagrant up --provision
+bundle install
+bundle exec berks vendor cookbooks
+vagrant up --provision
 ```
+
+This works with the Ruby in Ubuntu 24.04 and 26.04. To build the gems you also
+need:
+
+```sh
+sudo apt install build-essential ruby-dev ruby-bundler git libxml2-dev libxslt-dev libssl-dev autoconf
+```
+
+To update the gems:
+
+```sh
+bundle config set --local frozen false
+bundle lock --update
+sed -i '/^BUNDLED WITH/,$d' Gemfile.lock
+bundle config set --local frozen true
+bundle install
+```
+
+`BUNDLED WITH` must stay out of `Gemfile.lock`, or ChefDK's chef-solo won't start
+("Could not find 'bundler'"). `.bundle/config` freezes the lock so that
+`bundle install` doesn't add it back.
 
 Note on debian https://wiki.debian.org/VirtualBox#Installation_of_non-free_edition
 
@@ -85,6 +112,9 @@ At this point, chef can take care of everything else.
     sudo berks install
     sudo berks vendor cookbooks/
     sudo chef-solo -c solo.rb -j node.json
+
+If chef reports `No such cookbook: cyclescape`, the `cookbooks/` directory is
+missing: check that `berks vendor` succeeded.
 
 If the chef run reports that it has failed, check the log file at /var/log/chef/solo.log .
 
