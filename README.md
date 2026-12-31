@@ -18,14 +18,26 @@ there's not much installed already.
 
 (From this point on, we could just make a magic script to do the rest.)
 
-Now, we need to install ChefDK. Chef's download site asks for payment (HTTP 402)
-for the package, so copy `chefdk_3.13.1-1_amd64.deb` from an existing server or a
-machine that still has it (`sudo dpkg-repack chefdk` rebuilds the .deb from an
-installed copy), then:
+Now, we need to install ChefDK, or Cinc (open source drop-in replacement) can
+be used.
+
+*For ChefDK:*
+
+Chef's download site asks for payment (HTTP 402) for the package, so copy
+`chefdk_3.13.1-1_amd64.deb` from an existing server or a machine that still
+has it (`sudo dpkg-repack chefdk` rebuilds the .deb from an installed copy),
+then:
 
     sudo dpkg -i chefdk_3.13.1-1_amd64.deb
 
 The package is amd64 only, so it won't install on ARM machines (aarch64).
+
+*For Cinc:*
+
+Install Cinc and Berks using:
+
+    curl -L https://omnitruck.cinc.sh/install.sh | sudo bash -s -- -P cinc-workstation -v 26
+    curl -L https://omnitruck.cinc.sh/install.sh | sudo bash -s -- -v 16
 
 Servers don't need `bundle install`: the Gemfile is only for development.
 
