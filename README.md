@@ -152,6 +152,7 @@ touch /var/www/cyclescape/current/public/maintenance.enable # put the new server
 RAILS_ENV=production bundle exec rails db:drop db:create
 gunzip -c /websites/cyclescape/backup/cyclescapeDB.sql.gz | psql cyclescape_production
 tar -xf /websites/cyclescape/backup/cyclescapeShared.tar.bz2 -C /var/www/cyclescape/shared/
+rm /var/www/cyclescape/current/public/maintenance.enable # remove maintenance mode
 
 
 # on old production
@@ -171,6 +172,7 @@ sudo chown cyclescape:cyclescape -R /home/cyclescape/cyclescape_production
 sudo su cyclescape
 cd ~
 pg_restore -O -d cyclescape_production -j 12 --clean --if-exists --no-owner cyclescape_production
+rm /var/www/cyclescape/current/public/maintenance.enable # remove maintenance mode
 ```
 
 # Upgrading Ubuntu
